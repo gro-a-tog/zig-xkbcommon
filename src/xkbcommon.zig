@@ -1,4 +1,5 @@
 pub const names = @import("xkbcommon_names.zig");
+pub const compose = @import("xkbcommon_compose.zig");
 
 pub const Keycode = u32;
 
@@ -139,7 +140,7 @@ pub const Keymap = opaque {
 
     extern fn xkb_keymap_key_for_each(
         keymap: *Keymap,
-        iter: fn (keymap: *Keymap, key: Keycode, data: ?*anyopaque) callconv(.C) void,
+        iter: *const fn (keymap: *Keymap, key: Keycode, data: ?*anyopaque) callconv(.c) void,
         data: ?*anyopaque,
     ) void;
     pub inline fn keyForEach(
@@ -151,7 +152,7 @@ pub const Keymap = opaque {
         xkb_keymap_key_for_each(
             keymap,
             struct {
-                fn _wrapper(_keymap: *Keymap, _key: Keycode, _data: ?*anyopaque) callconv(.C) void {
+                fn _wrapper(_keymap: *Keymap, _key: Keycode, _data: ?*anyopaque) callconv(.c) void {
                     iter(_keymap, _key, @ptrCast(@alignCast(_data)));
                 }
             }._wrapper,
@@ -335,7 +336,19 @@ pub const State = opaque {
 };
 
 test {
-    const std = @import("std");
     @setEvalBranchQuota(4000);
-    std.testing.refAllDeclsRecursive(@This());
+    refAllDeclsRecursive(@This());
+}
+
+fn refAllDeclsRecursive(comptime T: type) void {
+    const std = @import("std");
+    inline for (comptime std.meta.declarations(T)) |decl| {
+        if (@TypeOf(@field(T, decl)) == type) {
+            switch (@typeInfo(@field(T, decl))) {
+                .@"struct", .@"enum", .@"union", .@"opaque" => refAllDeclsRecursive(@field(T, decl)),
+                else => {},
+            }
+        }
+        _ = &@field(T, decl);
+    }
 }
