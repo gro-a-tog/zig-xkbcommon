@@ -1,5 +1,14 @@
 # zig-xkbcommon
 
+This is a fork of [zig-xkbcommon](https://codeberg.org/ifreund/zig-xkbcommon)
+that builds with Zig master and adds bindings for xkbcommon-compose, which
+handles dead keys and compose sequences. The bindings are in the `compose`
+namespace: `compose.Table` loads a compose table from a locale or a buffer,
+and `compose.State` feeds keysyms through it. Loading a table from a file and
+iterating over its entries have no binding. It is upstream commit
+87e0910 with these changes, tested with Zig 0.18.0-dev.1375. Fetch the
+`master` branch: `zig fetch --save git+https://github.com/gro-a-tog/zig-xkbcommon#master`.
+
 [zig](https://ziglang.org/) 0.14 bindings for
 [xkbcommon](https://xkbcommon.org) that are a little
 nicer to use than the output of `zig translate-c`.
